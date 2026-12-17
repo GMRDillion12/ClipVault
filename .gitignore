@@ -1,0 +1,12 @@
+node_modules/
+dist/
+web/android/
+web/ios/
+*.db
+*.db-*
+data/
+backups/
+.env
+*.jks
+*.keystore
+certs/

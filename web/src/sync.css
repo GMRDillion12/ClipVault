@@ -1,0 +1,105 @@
+/* Styles for sync / devices / settings additions. Uses the colour tokens from styles.css. */
+.dot.warn{background:#f0b45a}.dot.bad{background:#ee6b7b}
+.settings em.warnText{color:#f0b45a}
+
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:18px;max-width:700px;margin-top:18px;display:grid;gap:14px}
+.panel .hint{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panelhead b{font-size:13px}
+
+.tabs2{display:flex;gap:6px;background:#0e0e14;border:1px solid var(--border);border-radius:11px;padding:4px}
+.tabs2 button{flex:1;border:0;background:transparent;color:var(--muted);padding:9px 10px;border-radius:8px;font-size:12px;font-weight:600}
+.tabs2 button.on{background:#251f38;color:#c5b5ff}
+
+.field{display:grid;gap:7px;font-size:11px;color:var(--muted)}
+.field span em{font-style:normal;color:#6e6b7d}
+.field input{background:#0e0e14;border:1px solid var(--border);color:var(--text);border-radius:9px;padding:11px 12px;font-size:14px;outline:none;width:100%}
+.field input:focus{border-color:var(--purple)}
+.codeinput{font:600 18px 'Space Grotesk',monospace;letter-spacing:3px;text-transform:uppercase}
+.formerror{color:#ff8e9b;font-size:12px;margin:0}
+.primary:disabled{opacity:.6;cursor:default}
+
+.ghost{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid var(--border);color:#c9c5d8;border-radius:9px;padding:9px 12px;font-size:12px}
+.ghost:hover{border-color:#4a4660;color:var(--text)}
+.ghost.danger{margin-top:18px;color:#ff8e9b;border-color:#4a2a33}
+
+.statusrow{grid-auto-flow:column;align-items:center;justify-content:space-between}
+.statusrow>div{display:grid;gap:5px}
+.statusrow b{font-size:13px}
+.statusrow small{color:var(--muted);font-size:11px;word-break:break-all}
+
+.paybox{background:#0e0e14;border:1px dashed #4a4170;border-radius:12px;padding:16px;display:grid;gap:12px;justify-items:center;text-align:center}
+.paybox small{color:var(--muted);font-size:11px}
+.bigcode{font:700 34px 'Space Grotesk',monospace;letter-spacing:6px;color:#c5b5ff}
+.paybtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.timer{color:var(--muted);font-size:11px}
+
+.devicelist{list-style:none;margin:0;padding:0;display:grid}
+.devicelist li{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #292733}
+.devicelist li>svg{width:34px;height:34px;padding:8px;border-radius:9px;background:#252039;color:#b49aff;flex:none}
+.devicelist li span{display:grid;gap:4px;min-width:0}
+.devicelist b{font-size:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.devicelist small{font-size:10px;color:#898597}
+.devicelist .muted{color:var(--muted);font-size:12px;border:0}
+.you{font-style:normal;font-size:9px;font-weight:700;letter-spacing:.5px;color:#65d7a8;background:#1b2d28;border-radius:6px;padding:2px 6px}
+.iconbtn{margin-left:auto;background:none;border:0;color:#8b8799;padding:8px;border-radius:8px;display:grid;place-items:center}
+.iconbtn:hover{color:#ff8e9b;background:#2a1e25}
+
+.fromdevice{display:inline-flex;align-items:center;gap:4px;margin-left:8px;color:#b49aff}
+.pending{color:#f0b45a}
+
+.switch{margin-left:auto;position:relative;width:40px;height:22px;flex:none}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.switch i{position:absolute;inset:0;background:#33303f;border-radius:20px;transition:.2s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+i{background:#8767e5}
+.switch input:checked+i::after{transform:translateX(18px)}
+
+@media(max-width:680px){.statusrow{grid-auto-flow:row}.bigcode{font-size:28px;letter-spacing:4px}}
+
+/* encryption: waiting screen + approval dialog */
+.bigcode.small{font-size:24px;letter-spacing:3px}
+.panelhead b{display:inline-flex;align-items:center;gap:8px}
+.modalback{position:fixed;inset:0;z-index:30;background:#05050acc;display:grid;place-items:center;padding:18px}
+.modal{background:var(--panel);border:1px solid #4a4170;border-radius:16px;padding:24px;max-width:420px;width:100%;display:grid;gap:14px;justify-items:center;text-align:center;box-shadow:0 20px 60px #000a}
+.modal h3{margin:0;font:700 18px 'Space Grotesk'}
+.modal p{margin:0;color:#c1bdce;font-size:13px;line-height:1.6}
+.modal .hint{color:var(--muted);font-size:11px}
+.modalicon{width:44px;height:44px;border-radius:13px;background:#28203e;color:#bdaaff;display:grid;place-items:center}
+.modalbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.modalbtns .ghost.danger{margin-top:0}
+
+/* QR pairing */
+.pairrow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.pairqr,.paircode{display:grid;gap:8px;justify-items:center}
+.qr{width:176px;height:176px;border-radius:10px;display:block}
+.scanvideo{width:100%;max-height:300px;border-radius:12px;background:#000;object-fit:cover}
+@media(max-width:680px){.qr{width:150px;height:150px}}
+
+/* ---- v0.5: recovery, rotation, security ---- */
+.modal.wide{max-width:520px}
+.modal .stack{display:grid;gap:8px;width:100%}
+.modal .stack button{width:100%;justify-content:center}
+.phrase{list-style:none;margin:0;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;width:100%;background:#0e0e14;border:1px dashed #4a4170;border-radius:12px;text-align:left}
+.phrase li{font:600 14px 'Space Grotesk',monospace;color:#e8e4f5;display:flex;gap:6px;align-items:baseline}
+.phrase em{font-style:normal;font-size:10px;color:var(--muted);min-width:16px;text-align:right}
+@media(max-width:480px){.phrase{grid-template-columns:repeat(2,1fr)}}
+.phrasebox{width:100%;background:#0e0e14;border:1px solid var(--border);border-radius:10px;color:#e8e4f5;padding:10px;font:500 14px 'Space Grotesk',monospace;resize:vertical}
+.okmsg{color:#7be0a4!important;font-size:13px}
+.banner{display:flex;gap:10px;align-items:center;background:#2a2112;border:1px solid #5b4720;color:#f2d79b;border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:13px;flex-wrap:wrap}
+.banner span{flex:1;min-width:200px}
+.dangerzone{border-color:#4a2a33}
+.dangerzone .ghost.danger{margin-top:0}
+.btnrow{display:flex;gap:8px}
+.ghost.nomargin{margin-top:0}
+.settings select{background:#0e0e14;color:#e8e4f5;border:1px solid var(--border);border-radius:8px;padding:7px 9px}
+
+/* ---- v0.6: images and files ---- */
+.filebody{display:grid;gap:6px;min-height:60px}
+.thumb{width:100%;max-height:200px;object-fit:cover;border-radius:10px;background:#0e0e14;border:1px solid var(--border)}
+.thumb.ph{height:110px;display:grid;place-items:center;color:var(--muted)}
+.filename{word-break:break-all}
+.kind.image,.kind.file{background:#1f2c3a;color:#8fc4ff}
+.composer.dropping{outline:2px dashed #8d77ff;outline-offset:4px}
+.composebottom .ghost{margin-left:10px}
+.muted{color:var(--muted)}

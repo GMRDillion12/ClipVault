@@ -1,0 +1,32 @@
+# Hosting on Fly.io (https://fly.io): see DEPLOY-PWA.md, option B.
+#   fly launch --no-deploy --copy-config      (pick a unique app name when asked)
+#   fly secrets set DATABASE_URL="postgresql://..." SETUP_KEY="a-long-random-string"
+#   fly deploy
+app = "clipvault-change-me"
+primary_region = "iad"
+
+[build]
+
+[env]
+  PORT = "8787"
+  TRUST_PROXY = "true"
+  VAULT_FILE_MB = "100"
+
+[http_service]
+  internal_port = 8787
+  force_https = true
+  # Keep one machine running so live "new clip" updates arrive instantly (and don't run more than one: see SUPABASE.md).
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/api/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "20s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

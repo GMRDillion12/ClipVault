@@ -1,0 +1,13 @@
+{
+  "name": "clipvault-companion",
+  "private": true,
+  "version": "0.7.0",
+  "type": "module",
+  "description": "Desktop helper that watches your clipboard in the background and syncs it to your ClipVault vault (end-to-end encrypted, same as the web app).",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "start": "tsx src/companion.ts run",
+    "join": "tsx src/companion.ts join"
+  },
+  "dependencies": { "tsx": "^4.19.0" }
+}

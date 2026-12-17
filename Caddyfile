@@ -1,0 +1,7 @@
+# Used by docker-compose.yml. {$DOMAIN} comes from your .env file.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy clipvault:8787 {
+		flush_interval -1   # lets the live "something changed" stream through immediately
+	}
+}

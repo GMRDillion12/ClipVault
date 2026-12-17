@@ -1,0 +1,46 @@
+# ClipVault with automatic HTTPS (Caddy gets and renews the certificate for you).
+#
+#   1. Point a domain (e.g. clips.example.com) at this server's IP, and open ports 80 and 443.
+#   2. Create a file named .env next to this one:
+#        DOMAIN=clips.example.com
+#        SETUP_KEY=choose-a-long-random-string
+#   3. docker compose up -d --build
+#
+# No domain? Use Tailscale instead (see DEPLOY.md): free HTTPS with no ports to open.
+services:
+  clipvault:
+    build: .
+    restart: unless-stopped
+    environment:
+      SETUP_KEY: "${SETUP_KEY:-}"
+      DATABASE_URL: "${DATABASE_URL:-}" # set to use Supabase/Postgres instead of the SQLite volume
+    volumes:
+      - clipvault-data:/data
+    expose:
+      - "8787"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - clipvault
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: "${DOMAIN:?Set DOMAIN in .env, e.g. DOMAIN=clips.example.com}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  clipvault-data:
+  caddy-data:
+  caddy-config:

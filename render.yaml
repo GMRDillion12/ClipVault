@@ -1,0 +1,20 @@
+# One-click hosting on Render (https://render.com): New > Blueprint > pick this repo.
+# Render will ask for DATABASE_URL (your Supabase "Session pooler" string, see SUPABASE.md).
+# SETUP_KEY is generated for you: open the service's Environment tab to read it (you need it once, to create your vault).
+services:
+  - type: web
+    name: clipvault
+    runtime: docker
+    plan: free            # free services can go to sleep when idle (first load after a break is slow); upgrade to keep it awake
+    healthCheckPath: /api/health
+    envVars:
+      - key: PG_SSL_INSECURE
+        value: "1"
+      - key: DATABASE_URL
+        sync: false       # you paste it in the dashboard; never commit it
+      - key: SETUP_KEY
+        generateValue: true
+      - key: TRUST_PROXY
+        value: "true"
+      - key: VAULT_FILE_MB
+        value: "100"
