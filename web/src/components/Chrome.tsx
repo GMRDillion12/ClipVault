@@ -9,7 +9,9 @@ export type Go = (tab: Tab, favorites?: boolean) => void;
 export function syncLabel(s: SyncSnapshot): { text: string; note: string; tone: "ok" | "warn" | "bad" } {
   switch (s.status) {
     case "local": return { text: "Local only", note: "Clips stay on this device. Add a device to start syncing.", tone: "warn" };
-    case "syncing": return { text: "Syncing…", note: "Talking to your server.", tone: "ok" };
+    case "syncing":
+      if (s.slow) return { text: "Waking server…", note: "Waking up your server, this can take a minute. Your clips are safe on this device.", tone: "warn" };
+      return { text: "Syncing…", note: "Talking to your server.", tone: "ok" };
     case "waiting": return { text: "Waiting for approval", note: "Approve this device from one that's already connected.", tone: "warn" };
     case "offline": return { text: "Offline", note: "Changes are saved here and will sync later.", tone: "warn" };
     case "unauthorized": return { text: "Disconnected", note: "This device was removed from the vault.", tone: "bad" };

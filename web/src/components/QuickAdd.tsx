@@ -52,11 +52,11 @@ export function QuickAdd({ onSave, onFiles, onImport }: Props) {
         )}
       </div>
       <div className="qaactions">
-        <button className="ghost" type="button" onClick={onImport}><ClipboardCopy size={15} /> Import clipboard</button>
-        <button className="ghost" type="button" onClick={() => pick.current?.click()}><Paperclip size={15} /> Attach</button>
+        <button className="ghost" type="button" onClick={onImport} aria-label="Import clipboard" title="Import what's on your clipboard"><ClipboardCopy size={15} /> <span className="lbl">Import clipboard</span></button>
+        <button className="ghost" type="button" onClick={() => pick.current?.click()} aria-label="Attach a file" title="Attach a file"><Paperclip size={15} /> <span className="lbl">Attach</span></button>
         <span className="grow" />
         <small>{draft.length ? `${draft.length} characters · Ctrl+Enter` : "Ctrl+V anywhere also saves"}</small>
-        <button className="primary" onClick={save} disabled={!draft.trim()}>Save clip <ArrowDownToLine /></button>
+        <button className="primary save" type="button" onClick={save} disabled={!draft.trim()}>Save clip <ArrowDownToLine /></button>
       </div>
       <input ref={pick} type="file" multiple hidden onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ""; if (f.length) void onFiles(f); }} />
     </div>

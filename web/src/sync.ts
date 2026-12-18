@@ -37,12 +37,15 @@ export interface SyncSnapshot {
   epoch: number;
   /** True after this device made a new vault key: the person must write down the new recovery phrase. */
   needsPhraseSave: boolean;
+  /** True when a sync has been running for a few seconds (e.g. a free-plan server waking from sleep). */
+  slow: boolean;
 }
 
 const BATCH = 500;
 const POLL_MS = 60_000;
 const DEVICES_MS = 5 * 60_000;
 const WAIT_POLL_MS = 3_000;
+const SLOW_MS = 4_000; // after this long "Syncing…" turns into the "waking up your server" note
 const AUTO_IMAGE_BYTES = 5 * 1024 * 1024; // images up to this size are downloaded in the background so they show as previews
 const AUTO_IMAGES_PER_SYNC = 8;
 
@@ -51,12 +54,13 @@ class KeyMissing extends Error {}
 
 class SyncEngine {
   private snap: SyncSnapshot = {
-    status: "local", config: null, devices: [], pending: [], mySafetyCode: "", lastSyncAt: null, message: "", received: 0, epoch: 0, needsPhraseSave: false,
+    status: "local", config: null, devices: [], pending: [], mySafetyCode: "", lastSyncAt: null, message: "", received: 0, epoch: 0, needsPhraseSave: false, slow: false,
   };
   private listeners = new Set<() => void>();
   private ring: KeyRing = new Map();
   private deviceKey: DeviceKey | null = null;
   private running = false;
+  private slowTimer: ReturnType<typeof setTimeout> | undefined;
   private rerun = false;
   private debounce: ReturnType<typeof setTimeout> | undefined;
   private poll: ReturnType<typeof setInterval> | undefined;
@@ -146,7 +150,7 @@ class SyncEngine {
     this.ring = new Map();
     this.deviceKey = null;
     for (const k of ["sync", "cursor", "keys", "deviceKey", "needsPhraseSave", "vaultKey", "joinKeys"]) await delMeta(k);
-    this.set({ config: null, devices: [], pending: [], mySafetyCode: "", status: "local", message: "", lastSyncAt: null, epoch: 0, needsPhraseSave: false });
+    this.set({ config: null, devices: [], pending: [], mySafetyCode: "", status: "local", message: "", lastSyncAt: null, epoch: 0, needsPhraseSave: false, slow: false });
   }
 
   private async start(config: SyncConfig) {
@@ -205,6 +209,8 @@ class SyncEngine {
         return;
       }
       this.set({ status: "syncing" });
+      clearTimeout(this.slowTimer);
+      this.slowTimer = setTimeout(() => { if (this.running && this.snap.status === "syncing") this.set({ slow: true }); }, SLOW_MS);
       this.uploadProblem = "";
       const { received, failed } = await this.runOnce(config);
       this.set({
@@ -223,6 +229,8 @@ class SyncEngine {
       else this.set({ status: "error", message: e.message || "Sync failed." });
     } finally {
       this.running = false;
+      clearTimeout(this.slowTimer);
+      if (this.snap.slow) this.set({ slow: false });
       if (this.rerun) { this.rerun = false; void this.syncNow(); }
     }
   }

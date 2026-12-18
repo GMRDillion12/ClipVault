@@ -334,6 +334,9 @@ header{height:72px;border-bottom:1px solid var(--border-soft);display:flex;align
 .toast{position:fixed;right:22px;bottom:22px;z-index:60;background:var(--panel-2);border:1px solid var(--accent-line);color:var(--text);border-radius:13px;padding:12px 14px 12px 16px;display:flex;align-items:center;gap:14px;font-size:14px;box-shadow:var(--shadow);max-width:min(420px,calc(100vw - 28px));animation:toastin .45s var(--spring) both}
 .toast button{border:0;background:none;color:var(--muted);display:grid;place-items:center;padding:2px}
 .toast button svg{width:16px;height:16px}
+.toasttext{flex:1;min-width:0}
+.toast button.toastaction{color:var(--accent-text);font-weight:600;font-size:14px;padding:8px 10px;margin:-6px 0;border-radius:8px;min-height:36px}
+.toast button.toastaction:hover{background:var(--accent-soft)}
 
 footer{text-align:center;color:var(--faint);font-size:10px;letter-spacing:1.4px;padding:36px 0 8px}
 .mobilebar{display:none}
@@ -383,6 +386,11 @@ footer{text-align:center;color:var(--faint);font-size:10px;letter-spacing:1.4px;
   .mobilebar button.sel svg{transform:translateY(-2px) scale(1.1)}
   .mobilebar button.sel::after{content:"";position:absolute;top:0;width:22px;height:3px;border-radius:0 0 3px 3px;background:var(--accent);animation:pop .3s var(--spring)}
   .toast{left:12px;right:12px;bottom:82px;justify-content:space-between;max-width:none}
+  /* Bigger, better-spaced tap targets on clip cards (at least 40px). */
+  .cliptop{gap:4px}
+  .fav,.delete,.openlink{min-width:40px;min-height:40px;padding:0}
+  .fav svg,.delete svg,.openlink svg{width:20px;height:20px}
+  .toast button[aria-label="Dismiss"]{min-width:36px;min-height:36px}
 }
 
 .renameform{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -396,3 +404,11 @@ footer{text-align:center;color:var(--faint);font-size:10px;letter-spacing:1.4px;
 header{padding-top:env(safe-area-inset-top);height:calc(72px + env(safe-area-inset-top))}
 .shell{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 .banner.info{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent);color:var(--accent-text)}
+
+/* Phone: the action row must always fit on one line, with Save clip visible (labels shrink to icons, hint hides). */
+@media(max-width:680px){
+  .qaactions{flex-wrap:nowrap}
+  .qaactions small,.qaactions .lbl{display:none}
+  .qaactions .ghost{padding:0 12px;min-width:44px;justify-content:center}
+  .qaactions .save{flex:0 0 auto;min-height:38px}
+}

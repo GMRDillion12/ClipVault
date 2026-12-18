@@ -28,6 +28,13 @@ Check that `.env` and database files are not included (`.gitignore` already bloc
 4. Free plan note: Render may put an idle free service to sleep; the first visit afterwards is slow, and live updates only work
    while it's awake. For always-on, use a paid plan or option B.
 
+   **Waking up the server.** After about 15 minutes with no visitors, the free plan puts the server to sleep. The next sync can take
+   up to a minute, and the app will say "Waking server…" while it waits. Nothing is lost; your clips stay on the device and sync once
+   it's up. To avoid the wait, either:
+   - upgrade the Render service to a paid plan (always on), or
+   - point a free uptime pinger (UptimeRobot, cron-job.org) at `https://<name>.onrender.com/api/health` every 10 minutes. This
+     usually keeps a free service awake, but Render can change its free-plan rules, so don't rely on it forever.
+
 ### B. Fly.io (always on, small monthly cost)
 ```
 fly launch --no-deploy --copy-config

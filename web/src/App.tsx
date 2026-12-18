@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { addClip, addFileClip, addImageBlob, copyToClipboard, deleteClip, pruneHistory, setFavorite } from "./clips.ts";
 import { engine } from "./sync.ts";
 import { useClips } from "./hooks/useClips.ts";
@@ -20,6 +20,7 @@ import { canReadClipboard, readClipboardText } from "./lib/clipboard.ts";
 
 interface InstallPrompt extends Event { prompt: () => Promise<void> }
 
+const UNDO_MS = 6000;
 const TITLES: Record<Tab, string> = { home: "Your clipboard", history: "All clips", devices: "Your devices", settings: "Settings" };
 type Theme = "system" | "light" | "dark";
 
@@ -27,6 +28,40 @@ export default function App() {
   const { clips, ready, error } = useClips();
   const sync = useSync();
   const toast = useToast();
+
+  // Delete with Undo: the clip disappears right away but is only really deleted after a few seconds.
+  // (Nothing is removed from synced devices until then.) Leaving the page commits any pending delete.
+  const [hidden, setHidden] = useState<Set<string>>(new Set());
+  const shownClips = useMemo(() => (hidden.size ? clips.filter((c) => !hidden.has(c.id)) : clips), [clips, hidden]);
+  const pendingDeletes = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const commitDelete = useCallback((id: string) => {
+    const t = pendingDeletes.current.get(id);
+    if (t === undefined) return;
+    clearTimeout(t);
+    pendingDeletes.current.delete(id);
+    void deleteClip(id).finally(() => setHidden((h) => { const n = new Set(h); n.delete(id); return n; }));
+  }, []);
+  const onDelete = useCallback((c: { id: string }) => {
+    const id = c.id;
+    setHidden((h) => new Set(h).add(id));
+    pendingDeletes.current.set(id, setTimeout(() => commitDelete(id), UNDO_MS));
+    toast.show("Clip deleted.", {
+      holdMs: UNDO_MS,
+      action: {
+        label: "Undo",
+        run: () => {
+          const t = pendingDeletes.current.get(id);
+          if (t !== undefined) { clearTimeout(t); pendingDeletes.current.delete(id); }
+          setHidden((h) => { const n = new Set(h); n.delete(id); return n; });
+        },
+      },
+    });
+  }, [commitDelete, toast.show]);
+  useEffect(() => {
+    const flush = () => { for (const id of [...pendingDeletes.current.keys()]) commitDelete(id); };
+    window.addEventListener("pagehide", flush);
+    return () => { window.removeEventListener("pagehide", flush); flush(); };
+  }, [commitDelete]);
   const [tab, setTab] = useState<Tab>(new URLSearchParams(location.search).has("pair") ? "devices" : "home");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [install, setInstall] = useState<InstallPrompt | null>(null);
@@ -198,7 +233,7 @@ export default function App() {
                 title={TITLES[tab]}
                 favoritesOnly={favoritesOnly}
                 ready={ready}
-                clips={clips}
+                clips={shownClips}
                 devices={sync.devices}
                 myDeviceId={sync.config?.deviceId ?? "local"}
                 onAdd={add}
@@ -206,7 +241,7 @@ export default function App() {
                 onImport={importFromClipboard}
                 onCopy={copy}
                 onFavorite={(c) => setFavorite(c.id, !c.favorite)}
-                onDelete={async (c) => { await deleteClip(c.id); toast.show("Clip deleted."); }}
+                onDelete={onDelete}
                 notify={toast.show}
                 syncing={!!sync.config}
                 above={tab === "home" ? checklist : undefined}
@@ -224,7 +259,13 @@ export default function App() {
       {sync.pending[0] && <ApprovalDialog key={sync.pending[0].id} device={sync.pending[0]} notify={toast.show} />}
       {phraseOpen && <PhraseDialog mustConfirm={sync.needsPhraseSave} onClose={() => setPhraseOpen(false)} notify={toast.show} />}
       {showOnboarding && <Onboarding onChoose={choose} />}
-      {toast.message && <div className="toast" role="status" key={toast.message}>{toast.message}<button onClick={toast.clear} aria-label="Dismiss"><X /></button></div>}
+      {toast.message && (
+        <div className="toast" role="status" key={toast.message}>
+          <span className="toasttext">{toast.message}</span>
+          {toast.action && <button className="toastaction" onClick={() => { toast.action?.run(); toast.clear(); }}>{toast.action.label}</button>}
+          <button onClick={toast.clear} aria-label="Dismiss"><X /></button>
+        </div>
+      )}
     </div>
   );
 }
