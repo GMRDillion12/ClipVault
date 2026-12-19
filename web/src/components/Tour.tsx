@@ -28,10 +28,11 @@ export function Tour({ synced, onClose }: { synced: boolean; onClose: () => void
     {
       icon: <Archive />,
       title: "Finding your way around",
-      body: phone ? "Use the bar at the bottom of the screen:" : "Use the menu on the left:",
+      body: phone ? "Use the bar at the bottom of the screen. You can tap it, or slide your finger along it:" : "Use the menu on the left:",
       tips: [
         <><b>{phone ? "Home" : "Overview"}</b>: your newest clips and the box to add one.</>,
-        <><b>{phone ? "History" : "Clipboard history"}</b>: every clip, with search and filters.{!phone && <> <b>Favorites</b> shows the ones you hearted.</>}</>,
+        <><b>{phone ? "History" : "Clipboard history"}</b>: every clip, with search and filters.</>,
+        <><b>Favorites</b>: the clips you marked with a heart.</>,
         <><b>Devices</b>: connect your phone, laptop or tablet.</>,
         <><b>Settings</b>: dark or light, how many clips to keep, and installing the app.</>,
       ],

@@ -4,6 +4,7 @@ import { timeAgo } from "../lib/util.ts";
 import { useBlobUrl } from "../hooks/useBlobUrl.ts";
 import { engine } from "../sync.ts";
 import { copyImage, downloadBlob } from "../clips.ts";
+import { Lightbox } from "./Lightbox.tsx";
 import type { Clip } from "../types.ts";
 
 interface Props {
@@ -33,6 +34,9 @@ export function ClipCard({ clip, index, from, onCopy, onFavorite, onDelete, noti
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false); // "Copied" confirmation
   const [leaving, setLeaving] = useState(false);
+  const [viewing, setViewing] = useState(false);
+  const [fetched, setFetched] = useState<string | null>(null); // full image fetched on demand if it hasn't downloaded yet
+  useEffect(() => () => { if (fetched) URL.revokeObjectURL(fetched); }, [fetched]);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const file = clip.file;
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -51,6 +55,15 @@ export function ClipCard({ clip, index, from, onCopy, onFavorite, onDelete, noti
     setBusy(true);
     try { await action(await engine.fetchFile(clip)); ok?.(); }
     catch (e) { notify(e instanceof Error && e.message ? e.message : "Couldn't get that file."); }
+    finally { setBusy(false); }
+  }
+
+  async function view() {
+    if (preview) { setViewing(true); return; }
+    if (!file) return;
+    setBusy(true);
+    try { setFetched(URL.createObjectURL(await engine.fetchFile(clip))); setViewing(true); }
+    catch (e) { notify(e instanceof Error && e.message ? e.message : "Couldn't load that image."); }
     finally { setBusy(false); }
   }
 
@@ -79,7 +92,11 @@ export function ClipCard({ clip, index, from, onCopy, onFavorite, onDelete, noti
       </div>
       {file ? (
         <div className="filebody">
-          {preview ? <img className="thumb" src={preview} alt={file.name} loading="lazy" /> : clip.kind === "IMAGE" ? <div className="thumb ph"><ImageIcon /></div> : null}
+          {clip.kind === "IMAGE" ? (
+            <button className="thumbbtn" onClick={() => void view()} aria-label={`View ${file.name} full size`} title="View full size">
+              {preview ? <img className="thumb" src={preview} alt="" loading="lazy" /> : <div className="thumb ph"><ImageIcon /></div>}
+            </button>
+          ) : null}
           <p className="clipcontent filename">{file.name}</p>
           <small className="muted">{file.mime.split("/")[1] || file.mime} · {size(file.size)}</small>
         </div>
@@ -110,6 +127,10 @@ export function ClipCard({ clip, index, from, onCopy, onFavorite, onDelete, noti
           </button>
         )}
       </div>
+      {viewing && (preview || fetched) && (
+        <Lightbox src={(preview || fetched)!} name={file?.name ?? "Image"} meta={file ? `${file.mime.split("/")[1] || file.mime} · ${size(file.size)}` : undefined}
+          onSave={file ? () => void run(async (b) => downloadBlob(b, file.name)) : undefined} onClose={() => setViewing(false)} />
+      )}
     </article>
   );
 }

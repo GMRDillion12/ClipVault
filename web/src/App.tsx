@@ -260,7 +260,7 @@ export default function App() {
           <footer>CLIPVAULT　·　YOUR CLIPBOARD, ORGANIZED.</footer>
         </div>
       </main>
-      <MobileBar tab={tab} go={go} />
+      <MobileBar tab={tab} favorites={favoritesOnly} go={go} />
       {sync.pending[0] && <ApprovalDialog key={sync.pending[0].id} device={sync.pending[0]} notify={toast.show} />}
       {phraseOpen && <PhraseDialog mustConfirm={sync.needsPhraseSave} onClose={() => setPhraseOpen(false)} notify={toast.show} />}
       {showOnboarding && <Onboarding onChoose={choose} />}

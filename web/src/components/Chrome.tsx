@@ -1,5 +1,5 @@
 /** App frame pieces: sidebar, mobile tab bar, header. */
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Archive, ArrowDownToLine, Clipboard, ClipboardCopy, Heart, MonitorSmartphone, Settings2 } from "lucide-react";
 import type { SyncSnapshot } from "../sync.ts";
 
@@ -40,16 +40,85 @@ export function Sidebar({ tab, favorites, go, sync }: { tab: Tab; favorites: boo
   );
 }
 
-export function MobileBar({ tab, go }: { tab: Tab; go: Go }) {
-  const item = (t: Tab, text: string, icon: ReactNode) => (
-    <button className={tab === t ? "sel" : ""} onClick={() => go(t)}>{icon}{text}</button>
-  );
+interface NavItem { id: string; text: string; icon: ReactNode; tab: Tab; favorites?: boolean }
+
+/**
+ * The phone's bottom bar. Tap an item as usual, or press anywhere on the bar and slide your finger across it:
+ * the highlight follows your finger and the page changes when you lift it.
+ */
+export function MobileBar({ tab, favorites, go }: { tab: Tab; favorites: boolean; go: Go }) {
+  const items: NavItem[] = [
+    { id: "home", text: "Home", icon: <Archive />, tab: "home" },
+    { id: "history", text: "History", icon: <Clipboard />, tab: "history" },
+    { id: "favorites", text: "Favorites", icon: <Heart />, tab: "history", favorites: true },
+    { id: "devices", text: "Devices", icon: <MonitorSmartphone />, tab: "devices" },
+    { id: "settings", text: "Settings", icon: <Settings2 />, tab: "settings" },
+  ];
+  const activeIdx = Math.max(0, items.findIndex((it) => it.tab === tab && !!it.favorites === (tab === "history" && favorites)));
+  const nav = useRef<HTMLElement>(null);
+  const drag = useRef<{ id: number; x0: number; moved: boolean } | null>(null);
+  const swallowClick = useRef(false);
+  const [over, setOver] = useState<number | null>(null);      // slot under the finger while dragging
+  const [fingerX, setFingerX] = useState<number | null>(null); // pill position (px) while dragging
+
+  const geometry = () => {
+    const r = nav.current!.getBoundingClientRect();
+    return { left: r.left + 8, slot: (r.width - 16) / items.length };
+  };
+  const slotAt = (clientX: number) => {
+    const g = geometry();
+    return Math.max(0, Math.min(items.length - 1, Math.floor((clientX - g.left) / g.slot)));
+  };
+
+  function onPointerDown(e: React.PointerEvent) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    drag.current = { id: e.pointerId, x0: e.clientX, moved: false };
+  }
+  function onPointerMove(e: React.PointerEvent) {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    if (!d.moved) {
+      if (Math.abs(e.clientX - d.x0) < 8) return; // still a tap
+      d.moved = true;
+      try { nav.current?.setPointerCapture(e.pointerId); } catch { /* fine without it */ }
+    }
+    const g = geometry();
+    setFingerX(Math.max(0, Math.min(g.slot * (items.length - 1), e.clientX - g.left - g.slot / 2)));
+    const idx = slotAt(e.clientX);
+    setOver((prev) => { if (prev !== idx) { try { navigator.vibrate?.(6); } catch { /* ignore */ } } return idx; });
+  }
+  function finish(e: React.PointerEvent, commit: boolean) {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    if (d.moved) {
+      swallowClick.current = true;
+      setTimeout(() => { swallowClick.current = false; }, 350);
+      try { nav.current?.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+      if (commit) { const it = items[slotAt(e.clientX)]; go(it.tab, !!it.favorites); }
+    }
+    setOver(null); setFingerX(null);
+  }
+
+  const shownIdx = over ?? activeIdx;
   return (
-    <nav className="mobilebar">
-      {item("home", "Home", <Archive />)}
-      {item("history", "History", <Clipboard />)}
-      {item("devices", "Devices", <MonitorSmartphone />)}
-      {item("settings", "Settings", <Settings2 />)}
+    <nav
+      ref={nav}
+      className={"mobilebar" + (fingerX !== null ? " dragging" : "")}
+      aria-label="Main"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={(e) => finish(e, true)}
+      onPointerCancel={(e) => finish(e, false)}
+      onClickCapture={(e) => { if (swallowClick.current) { e.stopPropagation(); e.preventDefault(); } }}
+    >
+      <span className="navpill" aria-hidden="true" data-testid="navpill"
+        style={{ transform: fingerX !== null ? `translateX(${fingerX}px)` : `translateX(${activeIdx * 100}%)` }} />
+      {items.map((it, i) => (
+        <button key={it.id} className={(i === activeIdx ? "sel" : "") + (fingerX !== null && i === shownIdx ? " pre" : "")} aria-current={i === activeIdx ? "page" : undefined} onClick={() => go(it.tab, !!it.favorites)}>
+          {it.icon}{it.text}
+        </button>
+      ))}
     </nav>
   );
 }
