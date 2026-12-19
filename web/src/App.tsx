@@ -11,6 +11,7 @@ import { ClipsPage } from "./components/ClipsPage.tsx";
 import { DevicesPage, type Mode } from "./components/DevicesPage.tsx";
 import { SettingsPage } from "./components/SettingsPage.tsx";
 import { ApprovalDialog } from "./components/ApprovalDialog.tsx";
+import { Tour } from "./components/Tour.tsx";
 import { Onboarding, type StartChoice } from "./components/Onboarding.tsx";
 import { Checklist } from "./components/Checklist.tsx";
 import { PhraseDialog } from "./components/SecurityPanel.tsx";
@@ -69,6 +70,8 @@ export default function App() {
   const [historyLimit, setHistoryLimit] = usePref("historyLimit", 1000);
   const [theme, setTheme] = usePref<Theme>("theme", "system");
   const [onboarded, setOnboarded] = usePref("onboarded", false);
+  const [tourSeen, setTourSeen] = usePref("tourSeen", false);
+  const [tourOpen, setTourOpen] = useState(false);
   const [checklistHidden, setChecklistHidden] = usePref("checklistHidden", false);
   const [connectMode, setConnectMode] = useState<Mode | undefined>(new URLSearchParams(location.search).has("pair") ? "join" : undefined);
   const [phraseOpen, setPhraseOpen] = useState(false);
@@ -196,6 +199,8 @@ export default function App() {
 
   const crumb = tab === "history" && favoritesOnly ? "Favorites" : TITLES[tab];
   const showOnboarding = ready && !onboarded && !sync.config && clips.length === 0 && !new URLSearchParams(location.search).has("pair");
+  // The first-run tour opens on the home page once setup is out of the way (and never on top of another dialog).
+  const autoTour = ready && onboarded && !tourSeen && !showOnboarding && tab === "home" && !sync.pending[0] && !phraseOpen && !sync.needsPhraseSave && sync.status !== "waiting";
   const checklist = sync.config && sync.status !== "waiting" && !checklistHidden && (
     <Checklist
       hasVault
@@ -211,7 +216,7 @@ export default function App() {
     <div className="shell">
       <Sidebar tab={tab} favorites={favoritesOnly} go={go} sync={sync} />
       <main>
-        <Header crumb={crumb} canInstall={!!install} onInstall={async () => { await install?.prompt(); setInstall(null); }} sync={sync} onSync={() => go("devices")} />
+        <Header crumb={crumb} canInstall={!!install} onInstall={async () => { await install?.prompt(); setInstall(null); }} sync={sync} onSync={() => go("devices")} onHelp={() => setTourOpen(true)} />
         <div className="content">
           {applyUpdate && (
             <div className="banner info" role="status">
@@ -249,7 +254,7 @@ export default function App() {
             ) : tab === "devices" ? (
               <DevicesPage sync={sync} notify={toast.show} initialMode={connectMode} />
             ) : (
-              <SettingsPage install={install ? async () => { await install.prompt(); setInstall(null); } : null} sync={sync} autoCapture={autoCapture} setAutoCapture={setAutoCapture} historyLimit={historyLimit} setHistoryLimit={setHistoryLimit} notify={toast.show} theme={theme} setTheme={setTheme} />
+              <SettingsPage onTour={() => setTourOpen(true)} install={install ? async () => { await install.prompt(); setInstall(null); } : null} sync={sync} autoCapture={autoCapture} setAutoCapture={setAutoCapture} historyLimit={historyLimit} setHistoryLimit={setHistoryLimit} notify={toast.show} theme={theme} setTheme={setTheme} />
             )}
           </div>
           <footer>CLIPVAULT　·　YOUR CLIPBOARD, ORGANIZED.</footer>
@@ -259,6 +264,7 @@ export default function App() {
       {sync.pending[0] && <ApprovalDialog key={sync.pending[0].id} device={sync.pending[0]} notify={toast.show} />}
       {phraseOpen && <PhraseDialog mustConfirm={sync.needsPhraseSave} onClose={() => setPhraseOpen(false)} notify={toast.show} />}
       {showOnboarding && <Onboarding onChoose={choose} />}
+      {(tourOpen || autoTour) && <Tour synced={!!sync.config} onClose={() => { setTourSeen(true); setTourOpen(false); }} />}
       {toast.message && (
         <div className="toast" role="status" key={toast.message}>
           <span className="toasttext">{toast.message}</span>

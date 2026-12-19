@@ -65,7 +65,7 @@ function SyncPill({ sync, onClick }: { sync: SyncSnapshot; onClick: () => void }
   );
 }
 
-export function Header({ crumb, canInstall, onInstall, sync, onSync }: { crumb: string; canInstall: boolean; onInstall: () => void; sync: SyncSnapshot; onSync: () => void }) {
+export function Header({ crumb, canInstall, onInstall, sync, onSync, onHelp }: { crumb: string; canInstall: boolean; onInstall: () => void; sync: SyncSnapshot; onSync: () => void; onHelp: () => void }) {
   return (
     <header>
       <div className="mobilebrand"><span className="brandicon"><ClipboardCopy /></span>ClipVault</div>
@@ -73,6 +73,7 @@ export function Header({ crumb, canInstall, onInstall, sync, onSync }: { crumb: 
       <div className="headright">
         {canInstall && <button className="install" onClick={onInstall}><ArrowDownToLine size={15} /> Install</button>}
         <SyncPill sync={sync} onClick={onSync} />
+        <button className="helpbtn" onClick={onHelp} aria-label="Show the quick tour" title="Quick tour">?</button>
         <b className="avatar">CV</b>
       </div>
     </header>

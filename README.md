@@ -99,6 +99,10 @@ previews appear; other files download when you tap **Save**. A vault holds up to
 - **DEPLOY-PWA.md**: start here. Supabase + one host + install on your phone and laptop, step by step.
 - **SUPABASE.md**: the database part in detail (`DATABASE_URL`). **PRIVACY.md**: what is and isn't stored.
 
+## First-run tour
+
+New users get a short, skippable five-step tour the first time they reach the home page (what a clip is, how to save and reuse one, what each tab does, how to add a device, why the recovery phrase matters). It can be replayed from the **?** button in the header or from Settings > Quick tour. To change the wording, edit `web/src/components/Tour.tsx`. To show it again on a browser, clear the `clipvault:tourSeen` entry in local storage.
+
 ## Naming devices
 
 On the Devices page, tap the pencil next to any device to rename it (e.g. "Don's Pixel", "School PC"). Any approved device can rename any device. Other devices see the new name when they open the Devices page, or within 5 minutes.

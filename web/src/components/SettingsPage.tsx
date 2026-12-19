@@ -8,6 +8,7 @@ import { detectPlatform, isStandalone, protectStorage, storageIsProtected } from
 interface Props {
   /** Set when the browser can show its own "install" prompt. */
   install: (() => Promise<void>) | null;
+  onTour: () => void;
   sync: SyncSnapshot;
   autoCapture: boolean;
   setAutoCapture: (on: boolean) => void;
@@ -18,7 +19,7 @@ interface Props {
   setTheme: (t: "system" | "light" | "dark") => void;
 }
 
-export function SettingsPage({ install, sync, autoCapture, setAutoCapture, historyLimit, setHistoryLimit, notify, theme, setTheme }: Props) {
+export function SettingsPage({ install, onTour, sync, autoCapture, setAutoCapture, historyLimit, setHistoryLimit, notify, theme, setTheme }: Props) {
   const label = syncLabel(sync);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -51,6 +52,11 @@ export function SettingsPage({ install, sync, autoCapture, setAutoCapture, histo
       <h1>Settings<i>.</i></h1>
       <p>Manage your ClipVault experience.</p>
       <div className="settings">
+        <div data-testid="tour-row">
+          <ClipboardCheck />
+          <span><b>Quick tour</b><small>A one-minute walkthrough of how ClipVault works.</small></span>
+          <button className="ghost" onClick={onTour}>Show me</button>
+        </div>
         <div data-testid="install-row">
           <AppWindow />
           <span>
